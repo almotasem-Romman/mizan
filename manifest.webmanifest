@@ -1,6 +1,6 @@
 {
-  "name": "ميزان",
-  "short_name": "ميزان",
+  "name": "محفظتي",
+  "short_name": "محفظتي",
   "description": "حساباتي الشخصية: الدخل والمصاريف بالدرهم والدينار",
   "lang": "ar",
   "dir": "rtl",
@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#171B36",
-  "theme_color": "#171B36",
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "icons": [
     {
       "src": "icons/icon-192.png",

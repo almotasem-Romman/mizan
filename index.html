@@ -6,20 +6,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ميزان">
+<meta name="apple-mobile-web-app-title" content="محفظتي">
 <meta name="theme-color" content="#050505">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<script>window.MIZAN_STANDALONE = true;</script>
+<script>window.MIZAN_STANDALONE = true;try{if(localStorage.getItem("mizan.lock"))document.documentElement.classList.add("locked")}catch(e){}</script>
 <style>
 :root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;font-size:14px}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<title>ميزان</title>
+<title>محفظتي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -247,6 +247,30 @@ input[type="date"]{color-scheme:dark}
   .chip:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.12)}
 }
 @media (max-width:380px){.donut-wrap{grid-template-columns:1fr;justify-items:center}.legend{width:100%}.top-actions .sync{padding:6px 9px}}
+/* PIN lock */
+#lock,#cover{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(520px 420px at 50% -6%,rgba(255,255,255,.14),transparent 70%),#050505;
+  padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px))}
+html.locked #lock,#lock.show,html.cover #cover{display:flex}
+html.locked .app,html.locked .tabbar,html.locked .toast,html.locked .sheet-wrap{visibility:hidden}
+.lk{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.lk-brand{font-size:30px}
+.lk-text{text-align:center;display:flex;flex-direction:column;gap:4px}
+.lk-text .note{min-height:20px}
+.dots{display:flex;gap:14px;direction:ltr}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);transition:background .12s,box-shadow .12s}
+.dots i.on{background:#fff;border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.55)}
+.dots.err{animation:shake .4s}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;direction:ltr;justify-content:center}
+.pad.off{pointer-events:none;opacity:.35}
+.key{width:76px;height:76px;border-radius:50%;border:1px solid var(--glass-brd);background:var(--glass-2);box-shadow:var(--hl);font-family:var(--f-display);font-weight:500;font-size:28px;color:var(--ink);display:grid;place-items:center;padding:0}
+.key svg{width:26px;height:26px}
+.key.ghost{border-color:transparent;background:none;box-shadow:none}
+.key:active{background:rgba(255,255,255,.22)}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media (max-height:660px){.lk{gap:14px}.pad{grid-template-columns:repeat(3,62px);gap:10px}.key{width:62px;height:62px;font-size:24px}}
+@media (hover:hover){.key:hover{background:rgba(255,255,255,.16)}}
+@media (prefers-reduced-motion: reduce){.dots.err{animation:none}}
 /* wide screens: two-column dashboard */
 @media (min-width:900px){
   .app{max-width:900px}
@@ -260,7 +284,7 @@ input[type="date"]{color-scheme:dark}
 <div class="app" dir="rtl" lang="ar">
   <header class="top">
     <div>
-      <div class="brand">ميزان</div>
+      <div class="brand">محفظتي</div>
       <div class="sub" id="todayLbl"></div>
     </div>
     <div class="top-actions">
@@ -350,6 +374,25 @@ input[type="date"]{color-scheme:dark}
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
+
+<div id="lock" dir="rtl" lang="ar" role="dialog" aria-modal="true" aria-labelledby="lkTitle">
+  <div class="lk">
+    <div class="brand lk-brand">محفظتي</div>
+    <div class="lk-text"><h2 id="lkTitle">أدخل الرمز السري</h2><p class="note" id="lkMsg" aria-live="polite"></p></div>
+    <div class="dots" id="lkDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="lkPad">
+      <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
+      <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
+      <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
+      <span class="key ghost" aria-hidden="true"></span><button type="button" class="key" data-k="0">0</button>
+      <button type="button" class="key ghost" data-k="del" aria-label="حذف رقم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-5 6M12 9l5 6"/></svg></button>
+    </div>
+    <button type="button" class="link" id="lkCancel" hidden>إلغاء</button>
+    <button type="button" class="link" id="lkForgot">نسيت الرمز؟</button>
+  </div>
+</div>
+<div id="cover" aria-hidden="true"><div class="brand lk-brand">محفظتي</div></div>
+
 
 <script>
 (function(){
@@ -756,6 +799,21 @@ function renderStats(){
     </div>`;
 }
 
+function lockCard(){
+  if (lockCfg){
+    const o = (v, t) => `<option value="${v}"${(+lockCfg.auto) === v ? " selected" : ""}>${t}</option>`;
+    return `<div class="card"><h2>الرمز السري</h2>
+      <p class="note">التطبيق مقفول برمز من 6 أرقام.</p>
+      <div class="field"><label for="pAuto">القفل التلقائي</label>
+        <select class="inp" id="pAuto">${o(0,"فوراً عند الخروج من التطبيق")}${o(60,"بعد دقيقة")}${o(300,"بعد 5 دقائق")}</select></div>
+      <div class="grid2"><button type="button" class="btn" data-lock="change">تغيير الرمز</button><button type="button" class="btn" data-lock="now">قفل الآن</button></div>
+      <button type="button" class="btn danger" data-lock="off">إيقاف الرمز السري</button></div>`;
+  }
+  return `<div class="card"><h2>الرمز السري</h2>
+    <p class="note">اقفل التطبيق برمز من 6 أرقام عشان ما حد غيرك يفوت عليه.</p>
+    <p class="note">إذا نسيت الرمز ما في طريقة لاسترجاعه: بتمسح بيانات التطبيق وبترجّع من نسخة احتياطية. فخذ نسخة قبل ما تفعّله.</p>
+    <button type="button" class="btn primary" data-lock="set">تفعيل الرمز السري</button></div>`;
+}
 function renderPrefs(force){
   const v = $("#v-prefs");
   if (!force && v.contains(document.activeElement) && document.activeElement !== document.body) return;
@@ -774,6 +832,7 @@ function renderPrefs(force){
         <div class="pref-line"><span>1 دينار =</span><input class="inp num" id="pRate" inputmode="decimal" value="${s.rate}"><span>درهم</span></div>
         <p class="note">العملتين مربوطتين بالدولار، فالسعر ثابت تقريباً عند 5.18.</p></div>
     </div>
+    ${lockCard()}
     <div class="card">
       <h2>الرصيد الافتتاحي</h2>
       <p class="note">المبلغ اللي كان معك قبل ما تبلّش تسجّل. بنضاف للرصيد المتبقي.</p>
@@ -918,6 +977,14 @@ document.addEventListener("click", async e => {
     saveCache();
     return;
   }
+  const lk = t.closest("[data-lock]"); if (lk){
+    const a = lk.dataset.lock;
+    if (a === "set"){ if (!canCrypto) return toast("المتصفح ما بدعم القفل. افتح التطبيق من Safari."); openLock("set1"); }
+    else if (a === "change") openLock("verify", () => openLock("set1"));
+    else if (a === "off") openLock("verify", () => { lockCfg = null; saveLock(); renderPrefs(true); toast("تم إيقاف الرمز السري"); });
+    else if (a === "now") lockNow();
+    return;
+  }
   if (t.closest("#eyeBtn")){ prefs.hide = !prefs.hide; savePrefs(); renderAll(); renderPrefs(true); return; }
   if (t.closest("#syncBadge")){ go("prefs"); return; }
 });
@@ -932,6 +999,7 @@ document.addEventListener("change", async e => {
     else toast("اكتب المبلغ بالأرقام");
   }
   if (t.id === "importFile" && t.files && t.files[0]){ importFile(t.files[0]); t.value = ""; }
+  if (t.id === "pAuto" && lockCfg){ lockCfg.auto = +t.value; saveLock(); }
   if (t.id === "fCur"){ state.filters.cur = t.value; renderListBody(); }
   if (t.id === "fCat"){ state.filters.cat = t.value; renderListBody(); }
 });
@@ -980,9 +1048,9 @@ function importFile(file){
   const r = new FileReader();
   r.onload = async () => {
     let obj;
-    try { obj = JSON.parse(String(r.result)); } catch(e){ return toast("الملف مش نسخة احتياطية من ميزان"); }
+    try { obj = JSON.parse(String(r.result)); } catch(e){ return toast("الملف مش نسخة احتياطية من محفظتي"); }
     const list = Array.isArray(obj) ? obj : obj && Array.isArray(obj.tx) ? obj.tx : null;
-    if (!list) return toast("الملف مش نسخة احتياطية من ميزان");
+    if (!list) return toast("الملف مش نسخة احتياطية من محفظتي");
     const have = new Set(state.tx.map(t => t.id));
     const add = [], upd = [];
     for (const raw of list){
@@ -1018,10 +1086,131 @@ function importFile(file){
   r.readAsText(file);
 }
 
+/* ---------- PIN lock ---------- */
+const LK = "mizan.lock";
+const root = document.documentElement;
+const lockEl = $("#lock");
+let lockCfg = null;
+const canCrypto = !!(window.crypto && crypto.subtle);
+const b64 = u => btoa(String.fromCharCode.apply(null, u));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function loadLock(){ try { const c = JSON.parse(localStorage.getItem(LK) || "null"); lockCfg = c && c.hash && c.salt ? c : null; } catch(e){ lockCfg = null; } }
+function saveLock(){ try { if (lockCfg) localStorage.setItem(LK, JSON.stringify(lockCfg)); else localStorage.removeItem(LK); } catch(e){} }
+async function pinHash(pin, salt, iter){
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name:"PBKDF2", hash:"SHA-256", salt, iterations:iter }, k, 256));
+}
+async function pinMake(pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 150000;
+  return { v:1, salt:b64(salt), hash:b64(await pinHash(pin, salt, iter)), iter, fails:0, until:0, auto: lockCfg ? +lockCfg.auto : 60 };
+}
+async function pinCheck(pin){
+  const h = await pinHash(pin, unb64(lockCfg.salt), lockCfg.iter), e = unb64(lockCfg.hash);
+  let d = h.length ^ e.length;
+  for (let i = 0; i < h.length; i++) d |= h[i] ^ e[i];
+  return d === 0;
+}
+const L = { mode:"unlock", buf:"", first:"", cb:null, busy:false, timer:null, forgot:false };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function lkRender(){ document.querySelectorAll("#lkDots i").forEach((d, i) => d.classList.toggle("on", i < L.buf.length)); }
+function lkMode(mode){
+  L.mode = mode; L.buf = ""; L.forgot = false; lkRender();
+  const m = { unlock:["أدخل الرمز السري",""], verify:["أدخل الرمز الحالي",""], set1:["اختر رمزاً سرياً","من 6 أرقام"], set2:["أعد كتابة الرمز","للتأكيد"] }[mode];
+  $("#lkTitle").textContent = m[0]; $("#lkMsg").textContent = m[1];
+  $("#lkCancel").hidden = mode === "unlock"; $("#lkForgot").hidden = mode !== "unlock";
+  const f = $("#lkForgot"); f.textContent = "نسيت الرمز؟"; f.classList.remove("armed");
+}
+function waitTxt(s){ return s < 60 ? `${s} ثانية` : `${Math.ceil(s/60)} دقيقة`; }
+function lkThrottle(){
+  clearInterval(L.timer);
+  const pad = $("#lkPad");
+  const left = lockCfg && lockCfg.until > Date.now() ? Math.ceil((lockCfg.until - Date.now()) / 1000) : 0;
+  if (left > 0 && (L.mode === "unlock" || L.mode === "verify")){
+    pad.classList.add("off");
+    const tick = () => {
+      const s = Math.ceil((lockCfg.until - Date.now()) / 1000);
+      if (s <= 0){ clearInterval(L.timer); pad.classList.remove("off"); $("#lkMsg").textContent = ""; return; }
+      $("#lkMsg").textContent = `محاولات كثيرة. جرّب بعد ${waitTxt(s)}`;
+    };
+    tick(); L.timer = setInterval(tick, 1000);
+  } else pad.classList.remove("off");
+}
+function openLock(mode, cb){ L.cb = cb || null; lkMode(mode); lockEl.classList.add("show"); lkThrottle(); }
+function closeLockUI(){ clearInterval(L.timer); lockEl.classList.remove("show"); L.buf = ""; L.cb = null; $("#lkPad").classList.remove("off"); }
+function lockNow(){
+  if (!lockCfg) return;
+  if (!$("#sheet").hidden) closeSheet();
+  lockEl.classList.remove("show"); root.classList.add("locked"); lkMode("unlock"); lkThrottle();
+}
+async function lkShake(msg){
+  const d = $("#lkDots"); d.classList.remove("err"); void d.offsetWidth; d.classList.add("err");
+  $("#lkMsg").textContent = msg || "";
+  await sleep(300); L.buf = ""; lkRender();
+}
+async function lkSubmit(){
+  const pin = L.buf;
+  if (L.mode === "set1"){ L.first = pin; lkMode("set2"); return; }
+  if (L.mode === "set2"){
+    if (pin !== L.first){ await lkShake("الرمزان غير متطابقين، جرّب مرة ثانية"); lkMode("set1"); $("#lkMsg").textContent = "الرمزان غير متطابقين، جرّب مرة ثانية"; return; }
+    lockCfg = await pinMake(pin); saveLock(); closeLockUI(); renderPrefs(true); toast("تم تفعيل الرمز السري");
+    return;
+  }
+  if (await pinCheck(pin)){
+    lockCfg.fails = 0; lockCfg.until = 0; saveLock();
+    if (L.mode === "unlock"){ root.classList.remove("locked"); closeLockUI(); }
+    else { const cb = L.cb; closeLockUI(); if (cb) cb(); }
+    return;
+  }
+  lockCfg.fails = (lockCfg.fails || 0) + 1;
+  if (lockCfg.fails % 5 === 0){
+    const sec = Math.min(30 * Math.pow(2, lockCfg.fails / 5 - 1), 900);
+    lockCfg.until = Date.now() + sec * 1000; saveLock();
+    await lkShake(""); lkThrottle(); return;
+  }
+  saveLock();
+  const left = 5 - (lockCfg.fails % 5);
+  await lkShake(`رمز غير صحيح. باقي ${left === 1 ? "محاولة واحدة" : left === 2 ? "محاولتان" : left + " محاولات"}`);
+}
+async function lkKey(k){
+  if (L.busy || $("#lkPad").classList.contains("off")) return;
+  if (k === "del"){ L.buf = L.buf.slice(0, -1); lkRender(); return; }
+  if (L.buf.length >= 6) return;
+  L.buf += k; lkRender();
+  if (L.buf.length === 6){ L.busy = true; try { await lkSubmit(); } catch(e){ L.buf = ""; lkRender(); } finally { L.busy = false; } }
+}
+$("#lkPad").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) lkKey(b.dataset.k); });
+$("#lkCancel").addEventListener("click", closeLockUI);
+$("#lkForgot").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains("armed")){
+    b.classList.add("armed"); b.textContent = "مسح كل البيانات والبدء من جديد";
+    $("#lkMsg").textContent = "الرمز ما بينسترجع. المسح بيحذف كل العمليات، وبعدها بترجّع من نسخة احتياطية.";
+    return;
+  }
+  try { localStorage.removeItem(LS); localStorage.removeItem(LSP); localStorage.removeItem(LK); } catch(err){}
+  location.reload();
+});
+document.addEventListener("keydown", e => {
+  if (!(root.classList.contains("locked") || lockEl.classList.contains("show"))) return;
+  if (/^\d$/.test(e.key)){ lkKey(e.key); e.preventDefault(); }
+  else if (e.key === "Backspace"){ lkKey("del"); e.preventDefault(); }
+  else if (e.key === "Escape" && L.mode !== "unlock") closeLockUI();
+});
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden){ hiddenAt = Date.now(); if (lockCfg) root.classList.add("cover"); return; }
+  root.classList.remove("cover");
+  if (lockCfg && hiddenAt && !root.classList.contains("locked") && (Date.now() - hiddenAt) / 1000 >= (+lockCfg.auto || 0)) lockNow();
+  hiddenAt = 0;
+});
+window.addEventListener("pageshow", () => root.classList.remove("cover"));
+
 /* ---------- boot ---------- */
 const now = new Date();
 $("#todayLbl").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
 loadCache();
+loadLock();
+if (lockCfg){ root.classList.add("locked"); lkMode("unlock"); lkThrottle(); } else root.classList.remove("locked");
 renderAll(); renderSync();
 initLocal();
 })();
